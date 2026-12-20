@@ -467,6 +467,9 @@ function enterSanctum(d){
   loader.load(d.img,tex=>{
     tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
     deityMesh.children.forEach(m=>{m.material.map=tex;m.material.needsUpdate=true});
+    /* keep each murti's true proportions: width follows the image, never stretched */
+    const asp=tex.image.width/tex.image.height;
+    deityMesh.scale.x=Math.min(1.25,Math.max(0.72,(3.5*asp)/2.75));
     $('loadBar').style.width='100%';
     setTimeout(()=>{$('loading').classList.remove('on');$('hud').classList.add('on');
       $('hint').style.opacity='1';setTimeout(()=>$('hint').style.opacity='0',6500);
