@@ -76,6 +76,22 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
 #loadBarWrap{width:min(320px,80vw);height:3px;background:rgba(212,162,78,.25);border-radius:3px;margin-top:22px;overflow:hidden}
 #loadBar{height:100%;width:0;background:var(--gold);transition:width .3s}
 @media (max-width:560px){.ritual button{padding:9px 8px;font-size:14px;min-width:50px}.ritual button .ic{font-size:20px}#mantraBox{padding:0 12px;top:132px}#progressWrap{top:70px}#posLabel{font-size:15px}}
+@keyframes riseIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes diyaPulse{0%,100%{box-shadow:0 0 24px rgba(255,170,40,.35)}50%{box-shadow:0 0 58px rgba(255,170,40,.75)}}
+@keyframes omGlow{0%,100%{text-shadow:0 0 18px rgba(212,162,78,.45)}50%{text-shadow:0 0 38px rgba(255,190,80,.95)}}
+@keyframes mantraIn{from{opacity:0;letter-spacing:.06em;filter:blur(4px)}to{opacity:1;letter-spacing:0;filter:none}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.diya{animation:diyaPulse 2.6s ease-in-out infinite}
+.om{animation:omGlow 3.2s ease-in-out infinite}
+#chooser.on .card{animation:riseIn .7s cubic-bezier(.2,.8,.25,1) both}
+#chooser.on .card:nth-child(2){animation-delay:.08s}#chooser.on .card:nth-child(3){animation-delay:.16s}
+#chooser.on .card:nth-child(4){animation-delay:.24s}#chooser.on .card:nth-child(5){animation-delay:.32s}
+#hud.on #mantra{animation:mantraIn 1.4s ease both}
+#hud.on #slogan{animation:riseIn 1s .35s ease both}
+#hud.on #line{animation:riseIn 1s .6s ease both}
+#hud.on .ritual{animation:riseIn .8s .25s ease both}
+.ritual button{transition:transform .15s,box-shadow .2s}
+.ritual button:active{transform:scale(.93)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -167,7 +183,7 @@ function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.add('sho
 
 /* ============ Three.js temple ============ */
 const canvas=$('scene');
-let renderer,scene,camera,deityMesh,deityGroup,halo,bells=[],flames=[],aartiGroup,aartiLight,petalSys,sparkSys,garland;
+let renderer,scene,camera,deityMesh,deityGroup,halo,bells=[],flames=[],aartiGroup,aartiLight,petalSys,sparkSys,garland,smokeSys,lightShafts=[],glowCards=[],celebrate=0,introT=0;
 let sceneReady=false;
 const cam={angle:0,radius:8.6,targetRadius:8.6,yaw:0,pitch:0,bob:0};
 const walk={holding:false,auto:false,speed:0.105,travelled:0,rounds:0}; /* rad/sec: full circle ≈ 60s */
@@ -300,8 +316,8 @@ function buildScene(){
   /* soft glow card behind portrait */
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(4.6,5.2),
     new THREE.MeshBasicMaterial({map:flameTexture(),transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
-  glow.position.set(0,3.4,-0.3);deityGroup.add(glow);
-  const glow2=glow.clone();glow2.rotation.y=Math.PI/2;deityGroup.add(glow2);
+  glow.position.set(0,3.4,-0.3);deityGroup.add(glow);glowCards.push(glow);
+  const glow2=glow.clone();glow2.rotation.y=Math.PI/2;deityGroup.add(glow2);glowCards.push(glow2);
 
   /* marigold garland arc */
   garland=new THREE.Group();
@@ -391,6 +407,16 @@ function buildScene(){
     petal.rotation.set(Math.cos(a)*0.62,0,-Math.sin(a)*0.62);
     deityGroup.add(petal);}
 
+  /* incense smoke wisps */
+  smokeSys=makePoints(90,0.55,0xd8c8b0,0.10,flameTexture());
+  smokeSys.material.blending=THREE.NormalBlending;
+  /* god-ray light shafts from the dome */
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2+0.4;
+    const shaft=new THREE.Mesh(new THREE.ConeGeometry(1.15,8.5,20,1,true),
+      new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.045,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+    shaft.position.set(Math.sin(a)*3.4,4.6,Math.cos(a)*3.4);
+    shaft.rotation.z=Math.cos(a)*0.16;shaft.rotation.x=-Math.sin(a)*0.16;
+    shaft.userData.phase=i*1.7;scene.add(shaft);lightShafts.push(shaft);}
   resize();sceneReady=true;
 }
 function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight);
@@ -418,7 +444,7 @@ DEITIES.forEach(d=>{const b=document.createElement('button');b.className='card';
 
 function enterSanctum(d){
   current=d;walk.travelled=0;walk.rounds=0;walk.auto=false;walk.holding=false;
-  cam.angle=0;cam.radius=cam.targetRadius=8.6;cam.yaw=0;cam.pitch=0;
+  cam.angle=-0.55;cam.radius=10.4;cam.targetRadius=8.6;cam.yaw=0;cam.pitch=0;introT=1;
   $('mantra').textContent=d.mantra;$('slogan').textContent=d.slogan;$('line').textContent=d.line;
   $('chooser').classList.remove('on');
   $('loading').classList.add('on');$('loadBar').style.width='25%';
@@ -554,10 +580,11 @@ function frame(now){
     cam.angle+=step;walk.travelled+=step;cam.bob+=dt*4.6;
     const done=Math.floor(walk.travelled/(Math.PI*2));
     if(done>walk.rounds){walk.rounds=done;
-      toast(walk.rounds===1?'One pradakshina complete 🙏':walk.rounds+' pradakshinas complete 🙏',4200);
+      toast(walk.rounds===1?'One pradakshina complete 🙏':walk.rounds+' pradakshinas complete 🙏',4200);celebrate=1;flowerBurst=1;
       if(soundOn)ringBell();}
     updateProgress();
   }
+  if(introT>0&&!walking){introT=Math.max(0,introT-dt/3.2);cam.angle+=(0-cam.angle)*Math.min(1,dt*1.1);}
   cam.radius+=(cam.targetRadius-cam.radius)*Math.min(1,dt*4);
   const bobY=walking?Math.abs(Math.sin(cam.bob))*0.055:0;
   const sway=walking?Math.sin(cam.bob)*0.03:0;
@@ -574,6 +601,17 @@ function frame(now){
 
   /* living sanctum */
   halo.rotation.z=reduced?0:t*0.045;
+  celebrate=Math.max(0,celebrate-dt*0.35);
+  const haloScale=1+Math.sin(t*1.6)*0.018+celebrate*0.16;
+  halo.scale.set(haloScale,haloScale,1);
+  deityMesh.position.y=3.32+Math.sin(t*1.15)*0.022;
+  glowCards.forEach((g,i)=>{g.material.opacity=0.42+Math.sin(t*1.8+i*2)*0.10+celebrate*0.3;});
+  lightShafts.forEach(sh=>{sh.material.opacity=0.032+Math.sin(t*0.7+sh.userData.phase)*0.02+celebrate*0.05;
+    sh.rotation.y=t*0.05+sh.userData.phase;});
+  const sm=smokeSys.geometry.attributes.position;
+  for(let i=0;i<sm.count;i++){let y=sm.getY(i)+dt*0.32;if(y>7.6)y=0.3;sm.setY(i,y);
+    sm.setX(i,sm.getX(i)+Math.sin(t*0.9+i*1.4)*dt*0.22);}
+  sm.needsUpdate=true;
   garland.rotation.z=Math.sin(t*0.8)*0.012;
   flames.forEach((f,i)=>{const s=1+Math.sin(t*9+f.userData.phase)*0.13+Math.sin(t*23+i)*0.05;
     f.scale.y=(f.parent===aartiGroup?0.62:0.52)*s;f.material.rotation=Math.sin(t*3+f.userData.phase)*0.08;});
