@@ -457,7 +457,7 @@ DEITIES.forEach(d=>{const b=document.createElement('button');b.className='card';
 
 function enterSanctum(d){
   current=d;walk.travelled=0;walk.rounds=0;walk.auto=false;walk.holding=false;
-  cam.angle=-0.55;cam.radius=10.4;cam.targetRadius=8.6;cam.yaw=0;cam.pitch=0;introT=1;
+  cam.angle=0.55;cam.radius=10.4;cam.targetRadius=8.6;cam.yaw=0;cam.pitch=0;introT=1;
   $('mantra').textContent=d.mantra;$('slogan').textContent=d.slogan;$('line').textContent=d.line;
   $('chooser').classList.remove('on');
   $('loading').classList.add('on');$('loadBar').style.width='25%';
@@ -656,7 +656,7 @@ function frame(now){
   const walking=(walk.holding||walk.auto)&&!reduced;
   if(walking){
     const step=walk.speed*dt;
-    cam.angle+=step;walk.travelled+=step;cam.bob+=dt*4.6;
+    cam.angle-=step;walk.travelled+=step;cam.bob+=dt*4.6;
     const done=Math.floor(walk.travelled/(Math.PI*2));
     if(done>walk.rounds){walk.rounds=done;
       toast(walk.rounds===1?'One pradakshina complete 🙏':walk.rounds+' pradakshinas complete 🙏',4200);celebrate=1;flowerBurst=1;
