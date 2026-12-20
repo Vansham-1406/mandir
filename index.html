@@ -155,6 +155,7 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
     <button id="shankhBtn"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5c-4.5.6-9 3.4-11.4 7.2C6.9 14.9 6.4 18 7.6 20c2.4.4 5.2-1 7.4-3.8C17.7 12.8 19.4 8.9 20 5Z"/><path d="M8.6 12.6c2.4.4 4.6 2 5.8 4.2"/></svg></span><span class="lbl">Shankh</span></button>
     <button id="jaapBtn"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5" stroke-dasharray="0.1 3.35" stroke-width="2.6"/><path d="M12 19.5v2.3"/></svg></span><span class="lbl">Jaap</span><span id="jaapCount">0/108</span></button>
     <button id="deepBtn"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c1.5 1.9 2.3 3.1 2.3 4.4a2.3 2.3 0 1 1-4.6 0C9.7 6.3 10.5 5.1 12 3.2Z"/><path d="M3 14.5h18c-.8 3.4-4.4 5.5-9 5.5s-8.2-2.1-9-5.5Z"/></svg></span><span class="lbl">Deep daan</span></button>
+    <button id="daanBtn"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.5 10h-13Z"/><path d="M4 10l2.5-4h11L20 10"/><path d="M9.5 6h5"/></svg></span><span class="lbl">Daan</span></button>
     <button id="snapBtn"><span class="ic"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="11" rx="2.5"/><path d="M8.5 8 10 5.5h4L15.5 8"/><circle cx="12" cy="13.5" r="3.4"/></svg></span><span class="lbl">Darshan</span></button>
   </div>
   <div class="ritual">
@@ -177,6 +178,19 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
   <div><button class="ghost" id="prayClose">Not now</button></div>
 </div></div>
 
+<div class="modal" id="daanModal"><div class="box">
+  <div class="om hindi" style="font-size:36px">ॐ</div>
+  <h2>Daan peti</h2>
+  <p class="small">Offer daan to the Lord with a pure heart. This is a symbolic offering inside the mandir — no real money is taken.</p>
+  <div id="daanAmounts" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0">
+    <button class="ghost daan-amt" data-amt="11">₹11</button>
+    <button class="ghost daan-amt" data-amt="51">₹51</button>
+    <button class="ghost daan-amt" data-amt="101">₹101</button>
+    <button class="ghost daan-amt" data-amt="501">₹501</button>
+  </div>
+  <div><button class="ghost" id="daanClose">Not now</button></div>
+</div></div>
+
 <div class="modal" id="helpModal"><div class="box">
   <div class="om hindi" style="font-size:36px">ॐ</div>
   <h2>How to do darshan</h2>
@@ -189,7 +203,8 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
   <button class="act" id="helpClose">Return to darshan</button>
 </div></div>
 
-<iframe id="songFrame" width="1" height="1" style="position:fixed;left:0;bottom:0;border:0;opacity:0;pointer-events:none" allow="autoplay; encrypted-media" title="Bhajan audio"></iframe>
+<iframe id="songFrame" width="1" height="1" style="position:fixed;left:-9999px;top:-9999px;border:0;opacity:0;pointer-events:none" allow="autoplay; encrypted-media" title="Bhajan audio" aria-hidden="true" tabindex="-1"></iframe>
+<div id="musicBar" style="display:none;position:fixed;left:14px;bottom:96px;z-index:40;align-items:center;gap:10px;background:rgba(20,12,6,.78);border:1px solid rgba(255,190,90,.45);border-radius:999px;padding:8px 8px 8px 16px;color:#ffe9c4;font-size:13px;backdrop-filter:blur(6px)"><span id="musicName">Bhajan</span><button id="musicStop" style="background:#c96a1e;color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer">■ Stop</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 const DEITIES=[
@@ -351,6 +366,15 @@ function buildScene(){
     g.position.set(Math.sin(a)*6.4,6.1,Math.cos(a)*6.4);
     g.userData.phase=Math.random()*Math.PI*2;scene.add(g);bells.push(g);}
 
+  /* daan peti (donation box) before the sanctum */
+  (function(){const steel=new THREE.MeshStandardMaterial({color:0xb8b0a4,roughness:0.35,metalness:0.85});
+    const peti=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.95,0.6),steel);body.position.y=0.55;peti.add(body);
+    const lid=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.12,0.7),gold);lid.position.y=1.08;peti.add(lid);
+    const slot=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.05,0.07),darkWood);slot.position.y=1.15;peti.add(slot);
+    const band=new THREE.Mesh(new THREE.BoxGeometry(0.87,0.1,0.62),gold);band.position.y=0.82;peti.add(band);
+    peti.position.set(2.35,0,2.75);peti.rotation.y=-0.5;scene.add(peti);})();
+
   /* diyas around the sanctum */
   for(let i=0;i<16;i++){const a=i/16*Math.PI*2;
     const g=new THREE.Group();
@@ -471,13 +495,16 @@ walkBtn.addEventListener('contextmenu',e=>e.preventDefault());
 autoBtn.onclick=()=>{walk.auto=!walk.auto;autoBtn.classList.toggle('active',walk.auto);
   toast(walk.auto?'Walking pradakshina… Tap Auto again to stop':'Auto pradakshina paused.')};
 addEventListener('keydown',e=>{
+  const tag=(e.target&&e.target.tagName)||'';
+  if(tag==='INPUT'||tag==='TEXTAREA'||e.target.isContentEditable)return;
+  if(document.querySelector('.modal.on'))return;
   if(!$('hud').classList.contains('on'))return;
   const k=e.key.toLowerCase();
   if(k==='w'||e.key==='ArrowUp'){e.preventDefault();setWalkHold(true)}
   else if(k==='b')ringBell();else if(k==='f')offerFlowers();
   else if(k==='a')toggleAarti();else if(k==='p')$('prayModal').classList.add('on');
 });
-addEventListener('keyup',e=>{if(e.key.toLowerCase()==='w'||e.key==='ArrowUp')setWalkHold(false)});
+addEventListener('keyup',e=>{const tag=(e.target&&e.target.tagName)||'';if(tag==='INPUT'||tag==='TEXTAREA')return;if(e.key.toLowerCase()==='w'||e.key==='ArrowUp')setWalkHold(false)});
 
 /* drag to look, pinch / scroll to step closer */
 (function look(){
@@ -549,6 +576,15 @@ $('prayBtn').onclick=()=>$('prayModal').classList.add('on');
 $('prayClose').onclick=()=>$('prayModal').classList.remove('on');
 $('prayOffer').onclick=()=>{$('prayModal').classList.remove('on');$('prayWish').value='';
   offerFlowers();toast('Your prayer has been offered May it be heard.',4600)};
+let daanTotal=0;
+$('daanBtn').onclick=()=>$('daanModal').classList.add('on');
+$('daanClose').onclick=()=>$('daanModal').classList.remove('on');
+document.querySelectorAll('.daan-amt').forEach(b=>b.onclick=()=>{
+  const amt=+b.dataset.amt;daanTotal+=amt;
+  $('daanModal').classList.remove('on');
+  if(soundOn)ringBell();offerFlowers();
+  toast('₹'+amt+' daan offered in the peti. Shukrana — may the Lord bless you.',5200);
+});
 $('helpBtn').onclick=()=>$('helpModal').classList.add('on');
 $('helpClose').onclick=()=>$('helpModal').classList.remove('on');
 $('soundBtn').onclick=function(){soundOn=!soundOn;this.classList.toggle('muted',!soundOn);
@@ -613,9 +649,10 @@ let songPlaying=false;
 function playSong(d){
   if(!d||!d.yt)return;
   $('songFrame').src='https://www.youtube-nocookie.com/embed/'+d.yt+'?autoplay=1&loop=1&playlist='+d.yt+'&rel=0&modestbranding=1&playsinline=1';
-  songPlaying=true;
+  songPlaying=true;$('musicName').textContent='♪ '+(d.song||'Bhajan');$('musicBar').style.display='flex';
 }
-function stopSong(){$('songFrame').src='';songPlaying=false}
+function stopSong(){$('songFrame').src='';songPlaying=false;const mb=$('musicBar');if(mb)mb.style.display='none'}
+$('musicStop').onclick=()=>stopAarti();
 
 /* ============ progress + position ============ */
 const CIRC=2*Math.PI*28;
@@ -706,8 +743,9 @@ function frame(now){
     const a=cam.angle,front=3.05;
     const cx=Math.sin(a)*front,cz=Math.cos(a)*front;
     const cir=aarti.t*1.5;
-    aartiGroup.position.set(cx+Math.cos(a)*Math.cos(cir)*0.85,
-      2.15+Math.sin(cir)*0.62,cz-Math.sin(a)*Math.cos(cir)*0.85);
+    const xOff=-Math.cos(cir)*0.85; /* starts left, sweeps left to right */
+    aartiGroup.position.set(cx+Math.cos(a)*xOff,
+      2.15+Math.sin(cir)*0.62,cz-Math.sin(a)*xOff);
     aartiLight.intensity=26+Math.sin(t*11)*6;
   }
   renderer.render(scene,camera);
