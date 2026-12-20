@@ -145,6 +145,7 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
     <button id="jaapBtn"><span class="ic">📿</span>Jaap <span id="jaapCount">0/108</span></button>
     <button id="deepBtn"><span class="ic">🪔</span>Deep daan</button>
     <button id="snapBtn"><span class="ic">📸</span>Darshan</button>
+    <button id="songBtn"><span class="ic">🎵</span><span id="songLabel">Song</span></button>
   </div>
   <div class="ritual">
     <button id="walkBtn"><span class="ic">🚶</span>Walk</button>
@@ -178,15 +179,19 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
   <button class="act" id="helpClose">Return to darshan</button>
 </div></div>
 
-<audio id="bhajan" loop preload="none"></audio>
+<div id="songBox" style="position:fixed;left:14px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:6;display:none;border:1px solid rgba(212,162,78,.65);border-radius:14px;overflow:hidden;background:#140d08;box-shadow:0 10px 30px rgba(0,0,0,.6)">
+<div id="songName" style="padding:7px 12px;font-size:15px;font-style:italic;color:#f2d492;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+<iframe id="songFrame" width="220" height="124" style="display:block;border:0" allow="autoplay; encrypted-media" allowfullscreen title="Bhajan player"></iframe></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 const DEITIES=[
- {id:'krishna',name:'Krishna',img:'assets/krishna.webp',mantra:'हरे कृष्ण हरे कृष्ण, कृष्ण कृष्ण हरे हरे',slogan:'Jai Shri Krishna · Radhe Radhe',line:'वसुदेवसुतं देवं कंसचाणूरमर्दनम् ॥',hue:0x2e4a7a},
- {id:'shiv',name:'Shiv ji',img:'assets/shiv.webp',mantra:'ॐ नमः शिवाय',slogan:'Har Har Mahadev',line:'करचरणकृतं वाक्कायजं कर्मजं वा ॥',hue:0x35566b},
- {id:'ganesha',name:'Ganesha',img:'assets/ganesha.webp',mantra:'ॐ गं गणपतये नमः',slogan:'Ganpati Bappa Morya',line:'निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥',hue:0x7a3b2e},
- {id:'guru-ji',name:'Jai Guru Ji',img:'assets/guru-ji.jpg',mantra:'जय गुरु जी',slogan:'Jai Guru Ji · Shukrana Guru Ji',line:'शुकराना गुरु जी ॥',hue:0x6b5a2e},
- {id:'khatu-shyam',name:'Khatu Shyam Baba ji',img:'assets/khatu-shyam.webp',mantra:'जय श्री श्याम',slogan:'Haare Ka Sahara, Baba Shyam Hamara',line:'हारे का सहारा, बाबा श्याम हमारा ॥',hue:0x5a2e4a},
+ {id:'krishna',song:'Achyutam Keshavam',yt:'acjcizYrMcY',name:'Krishna',img:'assets/krishna.webp',mantra:'हरे कृष्ण हरे कृष्ण, कृष्ण कृष्ण हरे हरे',slogan:'Jai Shri Krishna · Radhe Radhe',line:'वसुदेवसुतं देवं कंसचाणूरमर्दनम् ॥',hue:0x2e4a7a},
+ {id:'shiv',song:'Shiv Tandav Stotram',yt:'egsdi3ED76k',name:'Shiv ji',img:'assets/shiv.webp',mantra:'ॐ नमः शिवाय',slogan:'Har Har Mahadev',line:'करचरणकृतं वाक्कायजं कर्मजं वा ॥',hue:0x35566b},
+ {id:'ganesha',song:'Ganesh Ji Ki Aarti',yt:'Yuex2EnsGiY',name:'Ganesha',img:'assets/ganesha.webp',mantra:'ॐ गं गणपतये नमः',slogan:'Ganpati Bappa Morya',line:'निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥',hue:0x7a3b2e},
+ {id:'guru-ji',song:'Shukrana Guru Ji',yt:'Uw2HltyPssk',name:'Jai Guru Ji',img:'assets/guru-ji.jpg',mantra:'जय गुरु जी',slogan:'Jai Guru Ji · Shukrana Guru Ji',line:'शुकराना गुरु जी ॥',hue:0x6b5a2e},
+ {id:'khatu-shyam',song:'Haare Ka Sahara',yt:'wuf8ZB6LN8A',name:'Khatu Shyam Baba ji',img:'assets/khatu-shyam.webp',mantra:'जय श्री श्याम',slogan:'Haare Ka Sahara, Baba Shyam Hamara',line:'हारे का सहारा, बाबा श्याम हमारा ॥',hue:0x5a2e4a},
+ {id:'laxmi',name:'Laxmi Mata ji',img:'assets/laxmi.webp',song:'Om Jai Laxmi Mata Aarti',yt:'8RN9j37TWls',mantra:'ॐ श्रीं महालक्ष्म्यै नमः',slogan:'Jai Maa Laxmi · Dhan Dhanya Samriddhi',line:'ॐ जय लक्ष्मी माता, मैया जय लक्ष्मी माता ॥',hue:0x7a2e3b},
+ {id:'hanuman',name:'Bajrang Bali',img:'assets/hanuman.webp',song:'Hanuman Chalisa',yt:'wia3EXGfncw',mantra:'ॐ हनुमते नमः',slogan:'Jai Bajrang Bali · Jai Shri Ram',line:'जय हनुमान ज्ञान गुण सागर ॥',hue:0x7a3b1d},
 ];
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -469,14 +474,14 @@ function enterSanctum(d){
     $('loadBar').style.width='100%';
     setTimeout(()=>{$('loading').classList.remove('on');$('hud').classList.add('on');
       $('hint').style.opacity='1';setTimeout(()=>$('hint').style.opacity='0',6500);
-      updateProgress();startDrone();toast('Darshan of '+d.name+' — hold Walk to circle clockwise 🙏',4200);
+      updateProgress();startDrone();playSong(d);toast('Darshan of '+d.name+' — hold Walk to circle clockwise 🙏',4200);
     },350);
   },xhr=>{if(xhr.total)$('loadBar').style.width=(25+70*xhr.loaded/xhr.total)+'%'},()=>{
     $('loadText').textContent='The portrait could not load. Check your connection and tap a deity again.';
     setTimeout(()=>{$('loading').classList.remove('on');$('chooser').classList.add('on')},2200);});
 }
 $('backBtn').onclick=()=>{walk.auto=false;walk.holding=false;stopAarti();
-  $('hud').classList.remove('on');$('chooser').classList.add('on');stopDrone()};
+  $('hud').classList.remove('on');$('chooser').classList.add('on');stopDrone();stopSong()};
 
 /* ============ walk controls ============ */
 const walkBtn=$('walkBtn'),autoBtn=$('autoBtn');
@@ -621,6 +626,19 @@ function startDrone(){
   droneNodes.push(gain);}
 function stopDrone(){if(!droneNodes)return;
   droneNodes.forEach(n=>{try{n.stop?n.stop():n.disconnect()}catch(e){}});droneNodes=null}
+
+/* ============ bhajan per deity (YouTube) ============ */
+let songPlaying=false;
+function playSong(d){
+  if(!d||!d.yt)return;
+  $('songName').textContent='🎵 '+d.song;
+  $('songFrame').src='https://www.youtube-nocookie.com/embed/'+d.yt+'?autoplay=1&loop=1&playlist='+d.yt+'&rel=0&modestbranding=1';
+  $('songBox').style.display='block';songPlaying=true;$('songLabel').textContent='Pause';
+}
+function stopSong(){$('songFrame').src='';$('songBox').style.display='none';songPlaying=false;$('songLabel').textContent='Song'}
+$('songBtn').onclick=()=>{
+  if(songPlaying){stopSong();toast('🎵 Bhajan paused.')}
+  else{playSong(current);toast('🎵 '+(current?current.song:'Bhajan')+' — sing along 🙏',4200)}};
 
 /* ============ progress + position ============ */
 const CIRC=2*Math.PI*28;
