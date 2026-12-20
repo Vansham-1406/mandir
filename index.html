@@ -92,9 +92,9 @@ footer{margin-top:auto;padding-top:34px;font-size:15px;color:#a98f63;font-style:
     <button class="act" id="bell">🔔 Ring the bell</button>
     <button class="act" id="flowers">🌸 Offer flowers</button>
     <button class="act" id="aarti">🪔 Aarti</button>
-    <button class="act" id="song" disabled>🎵 Song coming soon</button>
+    <button class="act" id="auto">🔄 Auto pradakshina</button><button class="act" id="pray">🙏 Pray</button><button class="act" id="song" disabled>🎵 Song coming soon</button>
   </div>
-  <p class="count" id="count"></p>
+  <p class="count hindi" id="line" style="color:var(--gold2)"></p><p class="count" id="count"></p>
   <footer>Drag to look around · Scroll to step closer</footer>
 </section>
 
@@ -102,11 +102,11 @@ footer{margin-top:auto;padding-top:34px;font-size:15px;color:#a98f63;font-style:
 
 <script>
 const DEITIES=[
- {id:'krishna',name:'Krishna',img:'assets/krishna.webp',mantra:'हरे कृष्ण हरे कृष्ण, कृष्ण कृष्ण हरे हरे',slogan:'Jai Shri Krishna · Radhe Radhe'},
- {id:'shiv',name:'Shiv ji',img:'assets/shiv.webp',mantra:'ॐ नमः शिवाय',slogan:'Har Har Mahadev'},
- {id:'ganesha',name:'Ganesha',img:'assets/ganesha.webp',mantra:'ॐ गं गणपतये नमः',slogan:'Ganpati Bappa Morya'},
- {id:'guru-ji',name:'Jai Guru Ji',img:'assets/guru-ji.jpg',mantra:'जय गुरु जी',slogan:'Jai Guru Ji · Shukrana Guru Ji'},
- {id:'khatu-shyam',name:'Khatu Shyam Baba ji',img:'assets/khatu-shyam.webp',mantra:'जय श्री श्याम',slogan:'Haare Ka Sahara, Baba Shyam Hamara'},
+ {id:'krishna',name:'Krishna',img:'assets/krishna.webp',mantra:'हरे कृष्ण हरे कृष्ण, कृष्ण कृष्ण हरे हरे',slogan:'Jai Shri Krishna · Radhe Radhe',line:'वसुदेवसुतं देवं कंसचाणूरमर्दनम् ॥'},
+ {id:'shiv',name:'Shiv ji',img:'assets/shiv.webp',mantra:'ॐ नमः शिवाय',slogan:'Har Har Mahadev',line:'करचरणकृतं वाक्कायजं कर्मजं वा ॥'},
+ {id:'ganesha',name:'Ganesha',img:'assets/ganesha.webp',mantra:'ॐ गं गणपतये नमः',slogan:'Ganpati Bappa Morya',line:'निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥'},
+ {id:'guru-ji',name:'Jai Guru Ji',img:'assets/guru-ji.jpg',mantra:'जय गुरु जी',slogan:'Jai Guru Ji · Shukrana Guru Ji',line:'शुकराना गुरु जी ॥'},
+ {id:'khatu-shyam',name:'Khatu Shyam Baba ji',img:'assets/khatu-shyam.webp',mantra:'जय श्री श्याम',slogan:'Haare Ka Sahara, Baba Shyam Hamara',line:'हारे का सहारा, बाबा श्याम हमारा ॥'},
 ];
 const $=id=>document.getElementById(id);
 const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)};
@@ -138,7 +138,7 @@ DEITIES.forEach(d=>{
 let current=null,rounds=0,zoom=1;
 function enter(d){current=d;rounds=0;zoom=1;
   $('photo').src=d.img;$('photo').alt=d.name;
-  $('mantra').textContent=d.mantra;$('slogan').textContent=d.slogan;
+  $('mantra').textContent=d.mantra;$('slogan').textContent=d.slogan;$('line').textContent=d.line||'';
   $('count').textContent='';$('flame').classList.remove('on');
   $('photo').style.transform='scale(1)';
   show('sanctum');
@@ -262,6 +262,45 @@ $('aarti').onclick=()=>{
     renderer.render(scene,camera);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+<div id="prayModal" style="display:none;position:fixed;inset:0;background:rgba(10,6,3,.78);z-index:50;align-items:center;justify-content:center;padding:20px">
+ <div style="background:#241608;border:1px solid rgba(212,162,78,.7);border-radius:20px;padding:28px;max-width:420px;width:100%;text-align:center">
+  <div class="om hindi" style="font-size:36px">ॐ</div>
+  <h2 style="font-size:30px;margin:8px 0">Offer your prayer</h2>
+  <p class="small">Whisper your wish. Your prayer stays between you and the Lord — it is not sent or stored anywhere.</p>
+  <input id="prayName" placeholder="Your name (optional)" style="width:100%;margin-top:16px;padding:12px;border-radius:12px;border:1px solid rgba(212,162,78,.5);background:#140d08;color:var(--ink);font-family:inherit;font-size:18px">
+  <textarea id="prayWish" placeholder="Your wish" rows="3" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(212,162,78,.5);background:#140d08;color:var(--ink);font-family:inherit;font-size:18px"></textarea>
+  <button class="act" id="prayOffer" style="margin-top:16px">Offer my prayer 🙏</button>
+  <div><button class="back" id="prayClose" style="margin-top:12px;border:none">Not now</button></div>
+ </div>
+</div>
+<script>
+(function(){
+  const m=document.getElementById('prayModal');
+  document.getElementById('pray').onclick=()=>{m.style.display='flex'};
+  document.getElementById('prayClose').onclick=()=>{m.style.display='none'};
+  document.getElementById('prayOffer').onclick=()=>{
+    m.style.display='none';
+    document.getElementById('flowers').click();
+    document.getElementById('count').textContent='Your prayer has been offered 🙏 May it be heard.';
+    document.getElementById('prayWish').value='';
+  };
+  // Auto pradakshina: hands-free circling
+  let timer=null;
+  const labels=['Before the Lord · Darshan','Along his right side','Behind the Lord','Along his left side · Darshan'];
+  document.getElementById('auto').onclick=function(){
+    if(timer){clearInterval(timer);timer=null;this.textContent='🔄 Auto pradakshina';
+      document.getElementById('count').textContent='Auto pradakshina paused.';return;}
+    this.textContent='⏸ Pause auto';
+    document.getElementById('count').textContent='Auto pradakshina — sit back and circle the Lord.';
+    let step=0;
+    const tick=()=>{step++;
+      document.getElementById('count').textContent=labels[step%4];
+      if(step%4===0){document.getElementById('walk').click();}
+    };
+    tick();timer=setInterval(tick,3500);
+  };
 })();
 </script>
 </body>
