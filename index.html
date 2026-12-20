@@ -199,9 +199,11 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
   <button class="act" id="helpClose">Return to darshan</button>
 </div></div>
 
+<div id="ytPlayer" style="position:fixed;right:2px;bottom:2px;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:1"></div>
 <audio id="bhajanAudio" loop preload="none" playsinline></audio>
 <iframe id="songFrame" width="1" height="1" style="position:fixed;left:-9999px;top:-9999px;border:0;opacity:0;pointer-events:none" allow="autoplay; encrypted-media" title="Bhajan audio" aria-hidden="true" tabindex="-1"></iframe>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const DEITIES=[
  {id:'krishna',song:'Achyutam Keshavam',yt:'acjcizYrMcY',name:'Krishna',img:'assets/krishna.webp',mantra:'हरे कृष्ण हरे कृष्ण, कृष्ण कृष्ण हरे हरे',slogan:'Jai Shri Krishna · Radhe Radhe',line:'वसुदेवसुतं देवं कंसचाणूरमर्दनम् ॥',hue:0x2e4a7a},
@@ -472,7 +474,7 @@ function enterSanctum(d){
     $('loadBar').style.width='100%';
     setTimeout(()=>{$('loading').classList.remove('on');$('hud').classList.add('on');
       $('hint').style.opacity='1';setTimeout(()=>$('hint').style.opacity='0',6500);
-      updateProgress();startDrone();toast('Darshan of '+d.name+' — hold Walk to circle clockwise',4200);
+      updateProgress();startDrone();if(d.id==='guru-ji')preloadGuruBhajan();toast('Darshan of '+d.name+' — hold Walk to circle clockwise',4200);
     },350);
   },xhr=>{if(xhr.total)$('loadBar').style.width=(25+70*xhr.loaded/xhr.total)+'%'},()=>{
     $('loadText').textContent='The portrait could not load. Check your connection and tap a deity again.';
@@ -645,14 +647,28 @@ const BHAJAN_AUDIO={
  krishna:'https://archive.org/download/KIRTAN-Album-1/Achyutam-Keshavam-Kirtan.mp3',
  shiv:'https://archive.org/download/HindiShivratriSongs1-35/Shiva%20Tandava%20Stotram%20II.mp3',
  ganesha:'https://archive.org/download/MeraKoiNaSahara/Jai%20Ganesh%20Jai%20Ganesh%20Jai%20Ganesh%20Deva.mp3',
- 'guru-ji':'https://drive.google.com/uc?export=download&id=1lJJQ6u_nKe8jDKbtgOijI0KkIBR4ZY5i',
  'khatu-shyam':'https://archive.org/download/roni88gungun_gmail_QWE_20170920_2158/Mera%20Aap%20Ki%20Kripa%20SeMahara%20Khatu%20Ra%20ShyamJaya%20Kishori%20Ji.mp3',
  laxmi:'https://archive.org/download/MeraKoiNaSahara/Jai%20Lakshmi%20Mata.mp3',
  hanuman:'https://archive.org/download/hanuman-chalisa-i-gulshan-kumar-i-hariharan-full-hd-video-i-shree-hanuman-chalisa-aetfv-qonf-v-8/%E0%A4%B9%E0%A4%A8%E0%A5%81%E0%A4%AE%E0%A4%BE%E0%A4%A8%20%E0%A4%9A%E0%A4%BE%E0%A4%B2%E0%A5%80%E0%A4%B8%E0%A4%BE%20Hanuman%20Chalisa%20I%20GULSHAN%20KUMAR%20I%20HARIHARAN%2C%20Full%20HD%20Video%20I%20Shree%20Hanuman%20Chalisa_AETFvQonfV8.mp3'
 };
+let ytPlayer=null,ytReady=false,ytVideoId=null;
+window.onYouTubeIframeAPIReady=function(){ytReady=true;if(current&&current.id==='guru-ji')preloadGuruBhajan()};
+function preloadGuruBhajan(){
+  if(!ytReady||!window.YT||!YT.Player)return;
+  const vid='Uw2HltyPssk';
+  if(ytPlayer&&ytVideoId===vid){try{ytPlayer.mute();ytPlayer.playVideo()}catch(e){}return}
+  ytVideoId=vid;
+  ytPlayer=new YT.Player('ytPlayer',{width:'2',height:'2',videoId:vid,
+    playerVars:{autoplay:1,mute:1,playsinline:1,controls:0,rel:0,loop:1,playlist:vid,modestbranding:1},
+    events:{onReady:e=>{try{e.target.mute();e.target.playVideo()}catch(err){}}}});
+}
 let songPlaying=false;
 function playSong(d){
   if(!d)return;
+  if(d.id==='guru-ji'){songPlaying=true;
+    if(ytPlayer){try{ytPlayer.unMute();ytPlayer.setVolume(100);ytPlayer.seekTo(0,true);ytPlayer.playVideo()}catch(e){}}
+    else preloadGuruBhajan();
+    return}
   const au=$('bhajanAudio'),url=BHAJAN_AUDIO[d.id];
   songPlaying=true;
   if(url){au.src=url;au.currentTime=0;
@@ -663,7 +679,7 @@ function playSong(d){
     $('songFrame').src='https://www.youtube-nocookie.com/embed/'+d.yt+'?autoplay=1&loop=1&playlist='+d.yt+'&rel=0&modestbranding=1&playsinline=1';
   }
 }
-function stopSong(){const au=$('bhajanAudio');if(au){au.pause();au.removeAttribute('src');au.load()}$('songFrame').src='';songPlaying=false}
+function stopSong(){if(ytPlayer){try{ytPlayer.mute();ytPlayer.pauseVideo()}catch(e){}}const au=$('bhajanAudio');if(au){au.pause();au.removeAttribute('src');au.load()}$('songFrame').src='';songPlaying=false}
 
 /* ============ progress + position ============ */
 const CIRC=2*Math.PI*28;
