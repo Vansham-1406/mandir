@@ -49,24 +49,24 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
 #progressRing .bar{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .2s linear}
 #progressNum{font-size:20px;color:var(--gold2);margin-top:-46px;height:26px}
 #posLabel{margin-top:22px;font-style:italic;font-size:17px;color:#e8d5ae;text-shadow:0 1px 8px #000;text-align:center;max-width:150px}
-#mantraBox{position:absolute;top:74px;left:0;right:0;text-align:center;padding:0 90px}
+#mantraBox{position:absolute;bottom:calc(108px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;padding:0 70px;pointer-events:none}
 #mantra{font-size:clamp(20px,5vw,30px);color:var(--gold2);text-shadow:0 0 20px rgba(212,162,78,.45),0 2px 10px #000}
 #slogan{font-style:italic;font-size:clamp(16px,4vw,21px);color:#e8d5ae;text-shadow:0 1px 8px #000;margin-top:2px}
 #line{font-size:clamp(15px,3.6vw,18px);color:#cbb488;text-shadow:0 1px 8px #000;margin-top:2px}
-#toast{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);background:rgba(24,15,7,.82);border:1px solid rgba(212,162,78,.5);border-radius:999px;padding:9px 20px;font-size:17px;font-style:italic;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .4s}
+#toast{position:absolute;left:50%;bottom:196px;transform:translateX(-50%);background:rgba(24,15,7,.82);border:1px solid rgba(212,162,78,.5);border-radius:999px;padding:9px 20px;font-size:17px;font-style:italic;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .4s}
 #toast.show{opacity:1}
-#hint{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);font-size:16px;font-style:italic;color:#e8d5ae;text-shadow:0 1px 8px #000;white-space:nowrap;transition:opacity 1s}
-.ritual{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;padding:0 10px;pointer-events:auto}
-.ritual button{flex:0 1 auto;background:linear-gradient(180deg,rgba(58,36,18,.92),rgba(32,19,8,.92));border:1px solid rgba(212,162,78,.65);color:var(--ink);border-radius:16px;padding:10px 13px;font-family:inherit;font-size:16px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;min-width:58px}
+#hint{position:absolute;left:50%;top:148px;transform:translateX(-50%);font-size:15px;color:#f3e7cf;background:rgba(24,15,7,.72);border:1px solid rgba(212,162,78,.45);border-radius:999px;padding:9px 18px;text-align:center;width:max-content;max-width:92vw;transition:opacity 1s;backdrop-filter:blur(4px)}
+.ritual{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:2px;padding:8px 10px;pointer-events:auto;background:rgba(28,18,9,.82);border:1px solid rgba(212,162,78,.5);border-radius:26px;backdrop-filter:blur(6px);max-width:96vw}
+.ritual button{flex:0 1 auto;background:transparent;border:none;color:var(--ink);border-radius:16px;padding:8px 12px;font-family:inherit;font-size:15px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;min-width:54px}
 .ritual button .ic{display:block;font-size:22px;line-height:1.15}
 .ritual button.active{box-shadow:0 0 0 1px var(--gold),0 0 22px rgba(255,170,40,.45)}
 .ritual button[disabled]{opacity:.45}
 .side-rituals{position:absolute;right:14px;top:50%;transform:translateY(-58%);display:flex;flex-direction:column;gap:9px;pointer-events:auto}
-.side-rituals button{width:54px;padding:8px 2px;border-radius:15px;border:1px solid rgba(212,162,78,.6);background:rgba(24,15,7,.78);color:var(--ink);font-family:inherit;font-size:12.5px;cursor:pointer;backdrop-filter:blur(4px)}
+.side-rituals button{width:50px;padding:7px 2px;opacity:.92;border-radius:15px;border:1px solid rgba(212,162,78,.6);background:rgba(24,15,7,.78);color:var(--ink);font-family:inherit;font-size:12.5px;cursor:pointer;backdrop-filter:blur(4px)}
 .side-rituals button .ic{display:block;font-size:21px;line-height:1.2}
 .side-rituals button:active{transform:scale(.93)}
 #jaapCount{color:var(--gold2);font-size:13px}
-#backBtn{position:absolute;left:18px;bottom:calc(104px + env(safe-area-inset-bottom));pointer-events:auto;background:rgba(24,15,7,.72);border:1px solid rgba(212,162,78,.55);color:var(--ink);border-radius:999px;padding:8px 18px;font-family:inherit;font-size:17px;cursor:pointer}
+#backBtn{position:absolute;left:14px;bottom:calc(104px + env(safe-area-inset-bottom));pointer-events:auto;background:rgba(24,15,7,.72);border:1px solid rgba(212,162,78,.55);color:var(--ink);border-radius:999px;padding:8px 18px;font-family:inherit;font-size:17px;cursor:pointer}
 /* modals */
 .modal{position:fixed;inset:0;background:rgba(10,6,3,.8);z-index:30;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
@@ -80,7 +80,7 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
 #loading.on{display:flex}
 #loadBarWrap{width:min(320px,80vw);height:3px;background:rgba(212,162,78,.25);border-radius:3px;margin-top:22px;overflow:hidden}
 #loadBar{height:100%;width:0;background:var(--gold);transition:width .3s}
-@media (max-width:560px){.ritual button{padding:9px 8px;font-size:14px;min-width:50px}.ritual button .ic{font-size:20px}#mantraBox{padding:0 12px;top:132px}#progressWrap{top:70px}#posLabel{font-size:15px}}
+@media (max-width:560px){.ritual button{padding:7px 7px;font-size:13.5px;min-width:47px}.ritual button .ic{font-size:19px}#mantraBox{padding:0 64px}#progressWrap{top:70px}#posLabel{font-size:14px;max-width:110px}#hint{top:142px;font-size:14px}}
 @keyframes riseIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes diyaPulse{0%,100%{box-shadow:0 0 24px rgba(255,170,40,.35)}50%{box-shadow:0 0 58px rgba(255,170,40,.75)}}
 @keyframes omGlow{0%,100%{text-shadow:0 0 18px rgba(212,162,78,.45)}50%{text-shadow:0 0 38px rgba(255,190,80,.95)}}
@@ -199,7 +199,7 @@ function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.add('sho
 const canvas=$('scene');
 let renderer,scene,camera,deityMesh,deityGroup,halo,bells=[],flames=[],aartiGroup,aartiLight,petalSys,sparkSys,garland,smokeSys,lightShafts=[],glowCards=[],celebrate=0,introT=0;
 let sceneReady=false;
-const cam={angle:0,radius:8.6,targetRadius:8.6,yaw:0,pitch:0,bob:0};
+const cam={angle:0,radius:9.6,targetRadius:9.6,yaw:0,pitch:0,bob:0};
 const walk={holding:false,auto:false,speed:0.105,travelled:0,rounds:0}; /* rad/sec: full circle ≈ 60s */
 const aarti={on:false,t:0};
 let soundOn=true,current=null;
@@ -320,17 +320,18 @@ function buildScene(){
     bead.position.set(Math.cos(a)*2.32,Math.sin(a)*2.32,0);halo.add(bead);}
   halo.position.set(0,3.45,-0.55);deityGroup.add(halo);
 
-  /* deity murti on a gently curved screen: no seam line, darshan holds while walking */
+  /* deity murti: flat front and back planes, offset so there is no seam line and no stretching */
   deityMesh=new THREE.Group();
-  const murtiGeo=new THREE.CylinderGeometry(2.05,2.05,3.65,64,1,true,-1.85,3.7);
-  const murti=new THREE.Mesh(murtiGeo,new THREE.MeshBasicMaterial({transparent:false,side:THREE.DoubleSide}));
-  deityMesh.add(murti);
-  deityMesh.position.y=3.32;deityGroup.add(deityMesh);
+  const murtiGeo=new THREE.PlaneGeometry(2.75,3.5);
+  const murtiFront=new THREE.Mesh(murtiGeo,new THREE.MeshBasicMaterial({transparent:false}));
+  murtiFront.position.z=0.03;deityMesh.add(murtiFront);
+  const murtiBack=new THREE.Mesh(murtiGeo,new THREE.MeshBasicMaterial({transparent:false}));
+  murtiBack.rotation.y=Math.PI;murtiBack.position.z=-0.03;deityMesh.add(murtiBack);
+  deityMesh.position.y=3.3;deityGroup.add(deityMesh);
   /* soft glow card behind portrait */
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(4.6,5.2),
     new THREE.MeshBasicMaterial({map:flameTexture(),transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
   glow.position.set(0,3.4,-0.3);deityGroup.add(glow);glowCards.push(glow);
-  const glow2=glow.clone();glow2.rotation.y=Math.PI/2;deityGroup.add(glow2);glowCards.push(glow2);
 
   /* marigold garland arc */
   garland=new THREE.Group();
@@ -340,7 +341,6 @@ function buildScene(){
       new THREE.MeshStandardMaterial({color:gCols[i%4],roughness:0.7}));
     s.position.set(Math.cos(a)*2.02,3.62+Math.sin(a)*2.02-0.12,-0.05);garland.add(s);}
   deityGroup.add(garland);
-  const garland2=garland.clone();garland2.rotation.y=Math.PI/2;deityGroup.add(garland2);
 
   /* hanging temple bells */
   const fTex=flameTexture();
@@ -413,7 +413,7 @@ function buildScene(){
   /* lotus petals around the pedestal */
   const petalCols=[0xc0392b,0xe75480,0xd6336c,0xe67e22];
   for(let i=0;i<18;i++){const a=i/18*Math.PI*2;
-    const petal=new THREE.Mesh(new THREE.ConeGeometry(0.3,1.05,8),
+    const petal=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.7,8),
       new THREE.MeshStandardMaterial({color:petalCols[i%4],roughness:0.65}));
     petal.scale.z=0.38;
     petal.position.set(Math.sin(a)*1.95,1.02,Math.cos(a)*1.95);
@@ -457,7 +457,7 @@ DEITIES.forEach(d=>{const b=document.createElement('button');b.className='card';
 
 function enterSanctum(d){
   current=d;walk.travelled=0;walk.rounds=0;walk.auto=false;walk.holding=false;
-  cam.angle=0.55;cam.radius=10.4;cam.targetRadius=8.6;cam.yaw=0;cam.pitch=0;introT=1;
+  cam.angle=0.55;cam.radius=11.2;cam.targetRadius=9.6;cam.yaw=0;cam.pitch=0;introT=1;
   $('mantra').textContent=d.mantra;$('slogan').textContent=d.slogan;$('line').textContent=d.line;
   $('chooser').classList.remove('on');
   $('loading').classList.add('on');$('loadBar').style.width='25%';
@@ -685,7 +685,7 @@ function frame(now){
   celebrate=Math.max(0,celebrate-dt*0.35);
   const haloScale=1+Math.sin(t*1.6)*0.018+celebrate*0.16;
   halo.scale.set(haloScale,haloScale,1);
-  deityMesh.position.y=3.32+Math.sin(t*1.15)*0.022;
+  deityMesh.position.y=3.3+Math.sin(t*1.15)*0.022;
   glowCards.forEach((g,i)=>{g.material.opacity=0.42+Math.sin(t*1.8+i*2)*0.10+celebrate*0.3;});
   lightShafts.forEach(sh=>{sh.material.opacity=0.032+Math.sin(t*0.7+sh.userData.phase)*0.02+celebrate*0.05;
     sh.rotation.y=t*0.05+sh.userData.phase;});
