@@ -213,6 +213,7 @@ const DEITIES=[
  {id:'khatu-shyam',song:'Haare Ka Sahara',yt:'wuf8ZB6LN8A',name:'Khatu Shyam Baba ji',img:'assets/khatu-shyam.webp',mantra:'जय श्री श्याम',slogan:'Haare Ka Sahara, Baba Shyam Hamara',line:'हारे का सहारा, बाबा श्याम हमारा ॥',hue:0x5a2e4a},
  {id:'laxmi',name:'Laxmi Mata ji',img:'assets/laxmi.webp',song:'Om Jai Laxmi Mata Aarti',yt:'8RN9j37TWls',mantra:'ॐ श्रीं महालक्ष्म्यै नमः',slogan:'Jai Maa Laxmi · Dhan Dhanya Samriddhi',line:'ॐ जय लक्ष्मी माता, मैया जय लक्ष्मी माता ॥',hue:0x7a2e3b},
  {id:'hanuman',name:'Bajrang Bali',img:'assets/hanuman.webp',song:'Hanuman Chalisa',yt:'wia3EXGfncw',mantra:'ॐ हनुमते नमः',slogan:'Jai Bajrang Bali · Jai Shri Ram',line:'जय हनुमान ज्ञान गुण सागर ॥',hue:0x7a3b1d},
+ {id:'tirupati',name:'Tirupati Balaji',img:'assets/tirupati.webp',song:'Venkateswara Suprabhatam',yt:'4J2GcN5rhjs',mantra:'ॐ नमो वेंकटेशाय',slogan:'Govinda Govinda · Jai Balaji',line:'श्री वेंकटेशं शरणं प्रपद्ये ॥',hue:0x8a5a1d},
 ];
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -649,6 +650,7 @@ const BHAJAN_AUDIO={
  ganesha:'https://archive.org/download/MeraKoiNaSahara/Jai%20Ganesh%20Jai%20Ganesh%20Jai%20Ganesh%20Deva.mp3',
  'khatu-shyam':'https://archive.org/download/roni88gungun_gmail_QWE_20170920_2158/Mera%20Aap%20Ki%20Kripa%20SeMahara%20Khatu%20Ra%20ShyamJaya%20Kishori%20Ji.mp3',
  laxmi:'https://archive.org/download/MeraKoiNaSahara/Jai%20Lakshmi%20Mata.mp3',
+ tirupati:'https://archive.org/download/SriVenkateswaraSuprabhatam/SriVenkateswaraSuprabhatam_64kb.mp3',
  hanuman:'https://archive.org/download/hanuman-chalisa-i-gulshan-kumar-i-hariharan-full-hd-video-i-shree-hanuman-chalisa-aetfv-qonf-v-8/%E0%A4%B9%E0%A4%A8%E0%A5%81%E0%A4%AE%E0%A4%BE%E0%A4%A8%20%E0%A4%9A%E0%A4%BE%E0%A4%B2%E0%A5%80%E0%A4%B8%E0%A4%BE%20Hanuman%20Chalisa%20I%20GULSHAN%20KUMAR%20I%20HARIHARAN%2C%20Full%20HD%20Video%20I%20Shree%20Hanuman%20Chalisa_AETFvQonfV8.mp3'
 };
 let ytPlayer=null,ytReady=false,ytVideoId=null;
