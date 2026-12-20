@@ -181,13 +181,9 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
 <div class="modal" id="daanModal"><div class="box">
   <div class="om hindi" style="font-size:36px">ॐ</div>
   <h2>Daan peti</h2>
-  <p class="small">Offer daan to the Lord with a pure heart. This is a symbolic offering inside the mandir — no real money is taken.</p>
-  <div id="daanAmounts" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0">
-    <button class="ghost daan-amt" data-amt="11">₹11</button>
-    <button class="ghost daan-amt" data-amt="51">₹51</button>
-    <button class="ghost daan-amt" data-amt="101">₹101</button>
-    <button class="ghost daan-amt" data-amt="501">₹501</button>
-  </div>
+  <p class="small">Write what you wish to donate to the Lord — money, ghee, flowers, seva, anything from the heart. No real money is taken; your offering is placed in the peti with your prayer.</p>
+  <input id="daanItem" placeholder="e.g. Ghee, ₹101, flowers, seva…">
+  <button class="act" id="daanOffer">Offer in daan peti</button>
   <div><button class="ghost" id="daanClose">Not now</button></div>
 </div></div>
 
@@ -204,7 +200,6 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
 </div></div>
 
 <iframe id="songFrame" width="1" height="1" style="position:fixed;left:-9999px;top:-9999px;border:0;opacity:0;pointer-events:none" allow="autoplay; encrypted-media" title="Bhajan audio" aria-hidden="true" tabindex="-1"></iframe>
-<div id="musicBar" style="display:none;position:fixed;left:14px;bottom:96px;z-index:40;align-items:center;gap:10px;background:rgba(20,12,6,.78);border:1px solid rgba(255,190,90,.45);border-radius:999px;padding:8px 8px 8px 16px;color:#ffe9c4;font-size:13px;backdrop-filter:blur(6px)"><span id="musicName">Bhajan</span><button id="musicStop" style="background:#c96a1e;color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer">■ Stop</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 const DEITIES=[
@@ -576,15 +571,15 @@ $('prayBtn').onclick=()=>$('prayModal').classList.add('on');
 $('prayClose').onclick=()=>$('prayModal').classList.remove('on');
 $('prayOffer').onclick=()=>{$('prayModal').classList.remove('on');$('prayWish').value='';
   offerFlowers();toast('Your prayer has been offered May it be heard.',4600)};
-let daanTotal=0;
-$('daanBtn').onclick=()=>$('daanModal').classList.add('on');
+$('daanBtn').onclick=()=>{$('daanModal').classList.add('on');setTimeout(()=>$('daanItem').focus(),60)};
 $('daanClose').onclick=()=>$('daanModal').classList.remove('on');
-document.querySelectorAll('.daan-amt').forEach(b=>b.onclick=()=>{
-  const amt=+b.dataset.amt;daanTotal+=amt;
-  $('daanModal').classList.remove('on');
+$('daanOffer').onclick=()=>{
+  const item=$('daanItem').value.trim();
+  if(!item){toast('Write what you wish to donate first.',3600);return}
+  $('daanModal').classList.remove('on');$('daanItem').value='';
   if(soundOn)ringBell();offerFlowers();
-  toast('₹'+amt+' daan offered in the peti. Shukrana — may the Lord bless you.',5200);
-});
+  toast('Your daan of '+item+' is offered in the peti. Shukrana — may the Lord bless you.',5600);
+};
 $('helpBtn').onclick=()=>$('helpModal').classList.add('on');
 $('helpClose').onclick=()=>$('helpModal').classList.remove('on');
 $('soundBtn').onclick=function(){soundOn=!soundOn;this.classList.toggle('muted',!soundOn);
@@ -649,10 +644,9 @@ let songPlaying=false;
 function playSong(d){
   if(!d||!d.yt)return;
   $('songFrame').src='https://www.youtube-nocookie.com/embed/'+d.yt+'?autoplay=1&loop=1&playlist='+d.yt+'&rel=0&modestbranding=1&playsinline=1';
-  songPlaying=true;$('musicName').textContent='♪ '+(d.song||'Bhajan');$('musicBar').style.display='flex';
+  songPlaying=true;
 }
-function stopSong(){$('songFrame').src='';songPlaying=false;const mb=$('musicBar');if(mb)mb.style.display='none'}
-$('musicStop').onclick=()=>stopAarti();
+function stopSong(){$('songFrame').src='';songPlaying=false;}
 
 /* ============ progress + position ============ */
 const CIRC=2*Math.PI*28;
