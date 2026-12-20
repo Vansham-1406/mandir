@@ -50,7 +50,7 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
 #progressNum{font-size:20px;color:var(--gold2);margin-top:-46px;height:26px}
 #posLabel{margin-top:22px;font-style:italic;font-size:17px;color:#e8d5ae;text-shadow:0 1px 8px #000;text-align:center;max-width:150px}
 #mantraBox{position:absolute;top:74px;left:0;right:0;text-align:center;padding:0 90px}
-#mantra{font-size:clamp(23px,5.6vw,36px);color:var(--gold2);text-shadow:0 0 20px rgba(212,162,78,.45),0 2px 10px #000}
+#mantra{font-size:clamp(20px,5vw,30px);color:var(--gold2);text-shadow:0 0 20px rgba(212,162,78,.45),0 2px 10px #000}
 #slogan{font-style:italic;font-size:clamp(16px,4vw,21px);color:#e8d5ae;text-shadow:0 1px 8px #000;margin-top:2px}
 #line{font-size:clamp(15px,3.6vw,18px);color:#cbb488;text-shadow:0 1px 8px #000;margin-top:2px}
 #toast{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);background:rgba(24,15,7,.82);border:1px solid rgba(212,162,78,.5);border-radius:999px;padding:9px 20px;font-size:17px;font-style:italic;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .4s}
@@ -62,7 +62,7 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
 .ritual button.active{box-shadow:0 0 0 1px var(--gold),0 0 22px rgba(255,170,40,.45)}
 .ritual button[disabled]{opacity:.45}
 .side-rituals{position:absolute;right:14px;top:50%;transform:translateY(-58%);display:flex;flex-direction:column;gap:9px;pointer-events:auto}
-.side-rituals button{width:58px;padding:8px 2px;border-radius:15px;border:1px solid rgba(212,162,78,.6);background:rgba(24,15,7,.78);color:var(--ink);font-family:inherit;font-size:12.5px;cursor:pointer;backdrop-filter:blur(4px)}
+.side-rituals button{width:54px;padding:8px 2px;border-radius:15px;border:1px solid rgba(212,162,78,.6);background:rgba(24,15,7,.78);color:var(--ink);font-family:inherit;font-size:12.5px;cursor:pointer;backdrop-filter:blur(4px)}
 .side-rituals button .ic{display:block;font-size:21px;line-height:1.2}
 .side-rituals button:active{transform:scale(.93)}
 #jaapCount{color:var(--gold2);font-size:13px}
@@ -145,7 +145,6 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
     <button id="jaapBtn"><span class="ic">📿</span>Jaap <span id="jaapCount">0/108</span></button>
     <button id="deepBtn"><span class="ic">🪔</span>Deep daan</button>
     <button id="snapBtn"><span class="ic">📸</span>Darshan</button>
-    <button id="songBtn"><span class="ic">🎵</span><span id="songLabel">Song</span></button>
   </div>
   <div class="ritual">
     <button id="walkBtn"><span class="ic">🚶</span>Walk</button>
@@ -179,9 +178,7 @@ h1{font-size:clamp(42px,10vw,68px);font-weight:600;letter-spacing:.14em;text-tra
   <button class="act" id="helpClose">Return to darshan</button>
 </div></div>
 
-<div id="songBox" style="position:fixed;left:14px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:6;display:none;border:1px solid rgba(212,162,78,.65);border-radius:14px;overflow:hidden;background:#140d08;box-shadow:0 10px 30px rgba(0,0,0,.6)">
-<div id="songName" style="padding:7px 12px;font-size:15px;font-style:italic;color:#f2d492;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
-<iframe id="songFrame" width="220" height="124" style="display:block;border:0" allow="autoplay; encrypted-media" allowfullscreen title="Bhajan player"></iframe></div>
+<iframe id="songFrame" width="1" height="1" style="position:fixed;left:0;bottom:0;border:0;opacity:0;pointer-events:none" allow="autoplay; encrypted-media" title="Bhajan audio"></iframe>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 const DEITIES=[
@@ -323,12 +320,11 @@ function buildScene(){
     bead.position.set(Math.cos(a)*2.32,Math.sin(a)*2.32,0);halo.add(bead);}
   halo.position.set(0,3.45,-0.55);deityGroup.add(halo);
 
-  /* deity portrait: two crossed planes so darshan holds from every side */
+  /* deity murti on a gently curved screen: no seam line, darshan holds while walking */
   deityMesh=new THREE.Group();
-  const planeGeo=new THREE.PlaneGeometry(2.9,3.65);
-  [0,Math.PI/2].forEach(rot=>{
-    const m=new THREE.Mesh(planeGeo,new THREE.MeshBasicMaterial({transparent:false,side:THREE.DoubleSide}));
-    m.rotation.y=rot;deityMesh.add(m);});
+  const murtiGeo=new THREE.CylinderGeometry(2.05,2.05,3.65,64,1,true,-1.85,3.7);
+  const murti=new THREE.Mesh(murtiGeo,new THREE.MeshBasicMaterial({transparent:false,side:THREE.DoubleSide}));
+  deityMesh.add(murti);
   deityMesh.position.y=3.32;deityGroup.add(deityMesh);
   /* soft glow card behind portrait */
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(4.6,5.2),
@@ -340,9 +336,9 @@ function buildScene(){
   garland=new THREE.Group();
   const gCols=[0xff8c1a,0xffb703,0xffd60a,0xe85d04];
   for(let i=0;i<=34;i++){const t=i/34,a=Math.PI*(1-t);
-    const s=new THREE.Mesh(new THREE.SphereGeometry(0.105,10,10),
+    const s=new THREE.Mesh(new THREE.SphereGeometry(0.082,10,10),
       new THREE.MeshStandardMaterial({color:gCols[i%4],roughness:0.7}));
-    s.position.set(Math.cos(a)*1.98,3.62+Math.sin(a)*1.98-0.12,0.16);garland.add(s);}
+    s.position.set(Math.cos(a)*2.02,3.62+Math.sin(a)*2.02-0.12,-0.05);garland.add(s);}
   deityGroup.add(garland);
   const garland2=garland.clone();garland2.rotation.y=Math.PI/2;deityGroup.add(garland2);
 
@@ -474,7 +470,7 @@ function enterSanctum(d){
     $('loadBar').style.width='100%';
     setTimeout(()=>{$('loading').classList.remove('on');$('hud').classList.add('on');
       $('hint').style.opacity='1';setTimeout(()=>$('hint').style.opacity='0',6500);
-      updateProgress();startDrone();playSong(d);toast('Darshan of '+d.name+' — hold Walk to circle clockwise 🙏',4200);
+      updateProgress();startDrone();toast('Darshan of '+d.name+' — hold Walk to circle clockwise 🙏',4200);
     },350);
   },xhr=>{if(xhr.total)$('loadBar').style.width=(25+70*xhr.loaded/xhr.total)+'%'},()=>{
     $('loadText').textContent='The portrait could not load. Check your connection and tap a deity again.';
@@ -550,18 +546,21 @@ let aartiTimer=0;
 function toggleAarti(){aarti.on?stopAarti():startAarti()}
 function startAarti(){
   aarti.on=true;aarti.t=0;aartiGroup.visible=true;
-  $('aartiBtn').classList.add('active');$('aartiBtn').disabled=true;
-  let phase=0;toast(aartiPhases[0],5200);
+  $('aartiBtn').classList.add('active');
+  $('aartiBtn').innerHTML='<span class="ic">⏹️</span>Stop';
+  playSong(current);
+  let phase=0;toast('🪔 Aarti has begun — '+(current?current.song:'bhajan')+' 🙏',5200);
   if(soundOn)ringBellSilent();
   aartiTimer=setInterval(()=>{phase++;
     if(phase<aartiPhases.length)toast(aartiPhases[phase],5200);
-    else{stopAarti();toast('Aarti complete 🙏 Take the warmth of the flame with you.',4600);offerFlowers();}
-  },9000);
+  },12000);
 }
 function ringBellSilent(){const was=soundOn;ringBell()}
-function stopAarti(){aarti.on=false;clearInterval(aartiTimer);
+function stopAarti(){const was=aarti.on;aarti.on=false;clearInterval(aartiTimer);stopSong();
   if(aartiGroup)aartiGroup.visible=false;
-  $('aartiBtn').classList.remove('active');$('aartiBtn').disabled=false}
+  $('aartiBtn').classList.remove('active');
+  $('aartiBtn').innerHTML='<span class="ic">🪔</span>Aarti';
+  if(was)offerFlowers()}
 $('aartiBtn').onclick=toggleAarti;
 
 $('prayBtn').onclick=()=>$('prayModal').classList.add('on');
@@ -631,14 +630,10 @@ function stopDrone(){if(!droneNodes)return;
 let songPlaying=false;
 function playSong(d){
   if(!d||!d.yt)return;
-  $('songName').textContent='🎵 '+d.song;
-  $('songFrame').src='https://www.youtube-nocookie.com/embed/'+d.yt+'?autoplay=1&loop=1&playlist='+d.yt+'&rel=0&modestbranding=1';
-  $('songBox').style.display='block';songPlaying=true;$('songLabel').textContent='Pause';
+  $('songFrame').src='https://www.youtube-nocookie.com/embed/'+d.yt+'?autoplay=1&loop=1&playlist='+d.yt+'&rel=0&modestbranding=1&playsinline=1';
+  songPlaying=true;
 }
-function stopSong(){$('songFrame').src='';$('songBox').style.display='none';songPlaying=false;$('songLabel').textContent='Song'}
-$('songBtn').onclick=()=>{
-  if(songPlaying){stopSong();toast('🎵 Bhajan paused.')}
-  else{playSong(current);toast('🎵 '+(current?current.song:'Bhajan')+' — sing along 🙏',4200)}};
+function stopSong(){$('songFrame').src='';songPlaying=false}
 
 /* ============ progress + position ============ */
 const CIRC=2*Math.PI*28;
